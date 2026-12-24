@@ -121,11 +121,11 @@
 >
   <div class="scene" style:transform="translateY({-16 * unit}px) rotateX({pitch}deg) rotateY({yaw}deg)">
     {#each parts as part (part.name)}
-      {@const c = centers[part.name]}
-      {@const overlay = part.layer === 'overlay'}
+      {const c = $derived(centers[part.name])}
+      {const overlay = $derived(part.layer === 'overlay')}
       <div class="part" style:transform="translate3d({c[0] * unit}px, {c[1] * unit}px, 0) scale3d({overlay ? OVERLAY_SCALE : 1}, {overlay ? OVERLAY_SCALE : 1}, {overlay ? OVERLAY_SCALE : 1})">
         {#each FACES as face (face)}
-          {@const r = faceRects(part)[face]}
+          {const r = $derived(faceRects(part)[face])}
           <div
             class="face"
             style:width="{r.w * unit}px"

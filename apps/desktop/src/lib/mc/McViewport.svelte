@@ -15,6 +15,6 @@
   let { x, y, w, h, frame = true, children }: Props = $props()
 </script>
 
-<div class="mc-viewport" class:bare={!frame} style="left:calc(var(--cx) * 1px + {x}px);top:{y}px;width:{w}px;height:{h}px">
+<div class={['mc-viewport', { bare: !frame }]} style="left:calc(var(--cx) * 1px + {x}px);top:{y}px;width:{w}px;height:{h}px">
   {@render children()}
 </div>

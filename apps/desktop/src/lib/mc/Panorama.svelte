@@ -29,7 +29,7 @@
   })
 </script>
 
-<div class="panorama-wrap" class:still={!moves} class:paused aria-hidden="true" bind:this={wrap}>
+<div class={['panorama-wrap', { still: !moves, paused }]} aria-hidden="true" bind:this={wrap}>
   <div class="panorama">
     <div class="pano-pitch">
       <div class="pano-cube">

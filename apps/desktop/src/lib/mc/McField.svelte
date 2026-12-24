@@ -75,7 +75,7 @@
   const hasBelow = $derived(!!error || !!hint)
 </script>
 
-<div class="mc-field" class:focused class:invalid={!!error} class:is-disabled={disabled} style={boxStyle}>
+<div class={['mc-field', { focused, invalid: !!error, 'is-disabled': disabled }]} style={boxStyle}>
   <input
     bind:this={input}
     bind:value

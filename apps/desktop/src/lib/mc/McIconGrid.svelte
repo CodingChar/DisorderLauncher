@@ -43,8 +43,7 @@
   {#each icons as icon, i (icon.id)}
     <button
       type="button"
-      class="mc-icon-cell"
-      class:selected={icon.id === value}
+      class={['mc-icon-cell', { selected: icon.id === value }]}
       role="radio"
       aria-checked={icon.id === value}
       aria-label={icon.label}

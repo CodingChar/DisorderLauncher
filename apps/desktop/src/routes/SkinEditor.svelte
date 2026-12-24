@@ -571,8 +571,7 @@
         {#each palette as swatch, i (i)}
           <button
             type="button"
-            class="mc-swatch"
-            class:selected={swatch === color}
+            class={['mc-swatch', { selected: swatch === color }]}
             data-audit-small
             style="{posStyle(rightX + (i % 8) * 10, 124 + Math.floor(i / 8) * 10)};background:{swatch}"
             aria-label="Color {swatch}"

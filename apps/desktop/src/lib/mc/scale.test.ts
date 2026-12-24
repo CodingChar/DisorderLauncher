@@ -6,7 +6,13 @@ describe('guiFactor', () => {
     // Antes: factor 3 -> 366x240, el minimo absoluto.
     expect(guiFactor(1100, 720)).toBe(2)
     expect(guiFactor(1100, 720, 'large')).toBe(3)
-    expect(guiFactor(1100, 720, 'small')).toBe(1)
+    expect(guiFactor(1100, 720, 'small')).toBe(2) // no baja de 2: botones de al menos 40 px fisicos
+  })
+
+  it('Pequena reduce un paso en pantallas grandes', () => {
+    expect(guiFactor(1920, 1040)).toBe(3)
+    expect(guiFactor(1920, 1040, 'small')).toBe(2)
+    expect(guiFactor(2560, 1400, 'small')).toBe(4)
   })
 
   it('no cambia los casos habituales de Windows al 125 % y 150 %', () => {

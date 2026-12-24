@@ -18,7 +18,8 @@ const SIZES: readonly GuiSize[] = ['small', 'normal', 'large']
  * Factor entero de GUI en px de dispositivo para una ventana de `deviceW`x`deviceH` px fisicos.
  * - `large`: el mayor que deja al menos 320x240 (el «Auto» de Minecraft; el comportamiento anterior).
  * - `normal`: el mayor que deja al menos 400x270, sin pasar de `large`.
- * - `small`: uno menos que `normal`.
+ * - `small`: uno menos que `normal`, pero nunca por debajo de 2 si cabe: con factor 1 un boton de 20 px de GUI
+ *   mide 20 px fisicos y la especificacion pide objetivos de al menos 40 (docs/spec/08, accesibilidad).
  * Nunca baja de 1.
  */
 export function guiFactor(deviceW: number, deviceH: number, size: GuiSize = 'normal'): number {
@@ -26,7 +27,7 @@ export function guiFactor(deviceW: number, deviceH: number, size: GuiSize = 'nor
   const large = Math.max(1, fit(MIN_W, MIN_H))
   const normal = Math.max(1, Math.min(large, fit(COMFORT_W, COMFORT_H)))
   if (size === 'large') return large
-  if (size === 'small') return Math.max(1, normal - 1)
+  if (size === 'small') return Math.max(Math.min(2, large), normal - 1)
   return normal
 }
 

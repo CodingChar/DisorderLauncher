@@ -115,7 +115,7 @@ Todo texto que no cabe se acorta con «...» **y** ofrece verlo entero:
 - **Tamaño** (`lib/mc/scale.ts`, preferencia Ajustes › «Interfaz», `localStorage` `disorder.guiSize`):
   - `Grande`: mayor factor que deja ≥ 320×240 (la regla anterior, el «Auto» de Minecraft).
   - `Normal` (por defecto): mayor factor que deja ≥ 400×270, sin pasar de Grande.
-  - `Pequeña`: Normal − 1 (mínimo 1).
+  - `Pequeña`: Normal − 1, pero no baja de 2 si cabe (botones de al menos 40 px físicos, regla de accesibilidad).
   Antes, una ventana de 1100×720 a escala 100 % (lo normal en Linux) quedaba en 366×240 y todo se veía enorme;
   ahora queda en 550×360. Windows al 125 % (458×300) y al 150 % (412×270) no cambian. Las reglas son las mismas en todos los sistemas.
 - **Nitidez**: WebKitGTK rasteriza la capa con `transform: scale()` a 1× y la estira con filtro lineal (texto y sprites
@@ -125,4 +125,4 @@ Todo texto que no cabe se acorta con «...» **y** ofrece verlo entero:
 - **Probar en Linux**: `dnf install webkit2gtk4.1-devel gtk3-devel libsoup3-devel openssl-devel librsvg2-devel nodejs`
   (o equivalentes en apt), `npx tauri build --debug --no-bundle`. `__mcMatrix` se verificó dentro de WebKitGTK a
   1100×720, 820×560, 1920×1080, en Pequeña/Normal/Grande y forzando 320×240: sin problemas nuevos (los dos avisos
-  «SIN BOTON: Tema especial / Opciones del editor» ya existían).
+  «SIN BOTON» antiguos de la matriz se corrigieron: ya no existe «Tema especial» y el editor pasa antes por el paso 1 de crear skin).

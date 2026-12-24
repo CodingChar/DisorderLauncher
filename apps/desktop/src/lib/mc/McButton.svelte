@@ -38,8 +38,7 @@
 
 <button
   {type}
-  class="mc-button"
-  class:is-active={active}
+  class={['mc-button', { 'is-active': active }]}
   style="{posStyle(x, y, anchor)};width:{w}px;--w:{w}"
   {disabled}
   onclick={(event) => {

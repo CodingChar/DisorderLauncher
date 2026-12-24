@@ -291,7 +291,7 @@
             onchange={(id) => (draftProvider = id)}
           />
         {/if}
-        {@const listTop = providers.length > 1 ? 152 : 128}
+        {const listTop = $derived(providers.length > 1 ? 152 : 128)}
         <McText text="Categorías (el mod debe tener todas las marcadas)" x={-155} y={listTop - 12} w={310} color="#a0a0a0" maxLines={1} />
         <McList
           items={categoryChoices}

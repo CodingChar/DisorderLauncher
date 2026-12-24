@@ -229,15 +229,13 @@
 >
   <div class="mc-list-inner" style:transform="translateY({-scroll}px)">
     {#each visible as { item, index, id, spec } (id)}
-      {@const icon = layers(spec.icon)}
-      {@const textX = icon.length ? 37 : 5}
-      {@const offsets = lineOffsets(rowHeight, spec.lines.length)}
-      {@const more = rowTruncated(spec, textX)}
+      {const icon = $derived(layers(spec.icon))}
+      {const textX = $derived(icon.length ? 37 : 5)}
+      {const offsets = $derived(lineOffsets(rowHeight, spec.lines.length))}
+      {const more = $derived(rowTruncated(spec, textX))}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div
-        class="mc-row"
-        class:selected={selectable && selectedIndex === index}
-        class:disabled={spec.disabled}
+        class={['mc-row', { selected: selectable && selectedIndex === index, disabled: spec.disabled }]}
         style="top:{LIST_PAD + index * rowHeight}px;width:{rowWidth}px;height:{rowHeight}px"
         onclick={() => {
           if (!selectable) return

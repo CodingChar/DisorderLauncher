@@ -57,6 +57,6 @@
   <div class="dirt-wrap" aria-hidden="true"></div>
 {/if}
 
-<main class="mc-stage" class:zoomed style="--s:{gui.s};--W:{gui.W};--H:{gui.H};--cx:{gui.cx}" aria-label="DisorderLauncher">
+<main class={['mc-stage', { zoomed }]} style="--s:{gui.s};--W:{gui.W};--H:{gui.H};--cx:{gui.cx}" aria-label="DisorderLauncher">
   {@render children()}
 </main>
