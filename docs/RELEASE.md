@@ -55,10 +55,26 @@ Directorio de datos: `app_data_dir` de Tauri (en Windows `%APPDATA%\com.disorder
 
 ## Publicar en GitHub y en la web
 
-La landing (`landing/`) siempre ofrece la ultima release: los botones apuntan a `releases/latest/download/DisorderLauncher_x64-setup.exe` y `landing/script.js` lee `releases/latest` para mostrar version, tamano y SHA-256 (sin depender de ello para descargar). Por eso **cada release debe llevar dos copias del instalador**:
+Los instaladores los compila GitHub Actions (`.github/workflows/release.yml`) al subir una etiqueta:
 
 ```bash
-gh release create vX.Y.Z "DisorderLauncher_X.Y.Z_x64-setup.exe" "DisorderLauncher_x64-setup.exe" --latest --notes-file notas.md
+# tras subir la version (paso 4 de «Antes de etiquetar») y hacer push a main
+git tag v0.1.5 && git push origin v0.1.5
 ```
 
-`DisorderLauncher_x64-setup.exe` es el mismo archivo con nombre sin version. La landing solo cambia si se edita `landing/`; entonces lanzar el workflow "Landing (GitHub Pages)".
+El workflow comprueba que la etiqueta coincide con `tauri.conf.json`, compila en `windows-latest` (NSIS) y en
+`ubuntu-22.04` (AppImage + deb; glibc antigua para que funcione en mas distribuciones) y crea la release como
+`--latest` con las notas de `.github/release-notes/vX.Y.Z.md` (si no existe, notas generadas).
+Si falla a mitad, se puede relanzar a mano (Actions › Release › Run workflow, con la etiqueta).
+
+La landing (`landing/`) siempre ofrece la ultima release: los botones apuntan a `releases/latest/download/<nombre fijo>`
+y `landing/script.js` lee `releases/latest` para mostrar version, tamano y SHA-256 (sin depender de ello para descargar).
+Por eso cada archivo se sube **dos veces**, con version y con nombre fijo:
+
+| Sistema | Con version | Nombre fijo |
+|---|---|---|
+| Windows | `DisorderLauncher_X.Y.Z_x64-setup.exe` | `DisorderLauncher_x64-setup.exe` |
+| Linux | `DisorderLauncher_X.Y.Z_amd64.AppImage` | `DisorderLauncher_amd64.AppImage` |
+| Debian/Ubuntu | `DisorderLauncher_X.Y.Z_amd64.deb` | `DisorderLauncher_amd64.deb` |
+
+La landing solo cambia si se edita `landing/`; entonces lanzar el workflow "Landing (GitHub Pages)".

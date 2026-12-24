@@ -1,0 +1,119 @@
+name: Release
+
+# Al subir una etiqueta vX.Y.Z compila los instaladores de Windows y Linux y publica la release en GitHub.
+# Cada archivo se sube dos veces: con version y con nombre fijo, para que la landing enlace siempre a
+# "releases/latest/download/<nombre fijo>" (ver docs/RELEASE.md).
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Etiqueta ya existente a publicar (p. ej. v0.1.5)'
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  build:
+    name: Instalador (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            bundles: nsis
+          # 22.04: el AppImage enlaza con una glibc antigua y asi funciona en mas distribuciones.
+          - name: Linux
+            os: ubuntu-22.04
+            bundles: appimage,deb
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Dependencias de Tauri (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev libdbus-1-dev patchelf file pkg-config
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+
+      - name: Comprobar que la etiqueta coincide con la version
+        shell: bash
+        run: |
+          version=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")
+          if [ "v$version" != "$TAG" ]; then
+            echo "La etiqueta $TAG no coincide con la version $version de tauri.conf.json" >&2
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Compilar instaladores
+        working-directory: apps/desktop
+        run: |
+          npm ci
+          npx tauri build --bundles ${{ matrix.bundles }}
+
+      - name: Reunir archivos (con version y con nombre fijo)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          bundle=target/release/bundle
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp "$bundle/nsis/DisorderLauncher_${VERSION}_x64-setup.exe" dist/
+            cp "$bundle/nsis/DisorderLauncher_${VERSION}_x64-setup.exe" dist/DisorderLauncher_x64-setup.exe
+          else
+            cp "$bundle/appimage/DisorderLauncher_${VERSION}_amd64.AppImage" dist/
+            cp "$bundle/appimage/DisorderLauncher_${VERSION}_amd64.AppImage" dist/DisorderLauncher_amd64.AppImage
+            cp "$bundle/deb/DisorderLauncher_${VERSION}_amd64.deb" dist/
+            cp "$bundle/deb/DisorderLauncher_${VERSION}_amd64.deb" dist/DisorderLauncher_amd64.deb
+          fi
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    name: Publicar release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Crear la release con los instaladores
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          notes=".github/release-notes/${TAG}.md"
+          if [ -f "$notes" ]; then notes_arg=(--notes-file "$notes"); else notes_arg=(--generate-notes); fi
+          gh release create "$TAG" dist/* --title "DisorderLauncher ${TAG#v}" --latest --verify-tag "${notes_arg[@]}"
