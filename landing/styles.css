@@ -130,6 +130,9 @@ h3 { font-family: var(--mono); margin: 0 0 6px; font-size: 1.05rem; }
 
 .download-box { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; max-width: 780px; margin: 0 auto; background: #0d0a08; border: 3px solid #000; box-shadow: 0 0 0 3px var(--stone-lo); padding: 22px; }
 .download-box p { margin: 0; color: var(--muted); }
+.dl-list { display: flex; gap: 12px; flex-wrap: wrap; flex: 1 1 100%; }
+.dl-list .btn { flex: 1 1 0; min-width: 180px; }
+.hash-note p { margin: 4px 0; }
 .hash-note { max-width: 780px; margin: 12px auto 0; font-size: .82rem; color: var(--muted); word-break: break-all; }
 .hash-note code { word-break: break-all; }
 

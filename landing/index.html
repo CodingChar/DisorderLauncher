@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DisorderLauncher — Launcher de Minecraft Java ligero y seguro</title>
-  <meta name="description" content="DisorderLauncher es un launcher de Minecraft Java gratuito y de código abierto: modo offline, Fabric, Forge, Quilt y NeoForge, mods de Modrinth, modpacks, editor de skins y Java automático. Pensado para quien no sabe de informática.">
+  <meta name="description" content="DisorderLauncher es un launcher de Minecraft Java gratuito y de código abierto para Windows y Linux: modo offline, Fabric, Forge, Quilt y NeoForge, mods de Modrinth, modpacks, editor de skins y Java automático. Pensado para quien no sabe de informática.">
   <meta name="theme-color" content="#2b2118">
   <meta property="og:type" content="website">
   <meta property="og:title" content="DisorderLauncher — Launcher de Minecraft Java">
@@ -40,9 +40,13 @@
         <h1>DisorderLauncher</h1>
         <p class="lead">El launcher de Minecraft Java que cualquiera puede usar. Ligero, seguro y sin complicaciones: elige una versión, pulsa jugar y listo.</p>
         <div class="cta">
-          <a class="btn btn-green" id="dl-main" href="https://github.com/CodingChar/DisorderLauncher/releases/latest/download/DisorderLauncher_x64-setup.exe" rel="noopener">
+          <a class="btn btn-green" data-os="windows" data-asset="DisorderLauncher_x64-setup.exe" href="https://github.com/CodingChar/DisorderLauncher/releases/latest/download/DisorderLauncher_x64-setup.exe" rel="noopener">
             <span class="btn-title">Descargar para Windows</span>
-            <span class="btn-sub" id="dl-meta">Windows 10 / 11 · 64 bits</span>
+            <span class="btn-sub" data-meta>Windows 10 / 11 · 64 bits</span>
+          </a>
+          <a class="btn btn-green" data-os="linux" data-asset="DisorderLauncher_amd64.AppImage" href="https://github.com/CodingChar/DisorderLauncher/releases/latest/download/DisorderLauncher_amd64.AppImage" rel="noopener">
+            <span class="btn-title">Descargar para Linux</span>
+            <span class="btn-sub" data-meta>AppImage · 64 bits</span>
           </a>
           <a class="btn" href="https://github.com/CodingChar/DisorderLauncher" rel="noopener">
             <span class="btn-title">Ver código en GitHub</span>
@@ -147,14 +151,15 @@
             <span class="num">1</span>
             <div>
               <h3>Descarga el instalador</h3>
-              <p>Pulsa el botón verde de descarga. Es un instalador de Windows (<code>.exe</code>) de pocos megas.</p>
+              <p>Pulsa el botón verde de tu sistema. En Windows es un instalador (<code>.exe</code>); en Linux, un <code>.AppImage</code> que funciona en cualquier distribución (o un <code>.deb</code> para Ubuntu, Debian y Mint).</p>
             </div>
           </li>
           <li>
             <span class="num">2</span>
             <div>
               <h3>Instálalo</h3>
-              <p>Ábrelo y sigue los pasos. Si Windows muestra «Windows protegió su PC», pulsa <strong>Más información</strong> y luego <strong>Ejecutar de todas formas</strong>: aún no tiene firma de editor y por eso Windows lo avisa.</p>
+              <p><strong>Windows:</strong> ábrelo y sigue los pasos. Si aparece «Windows protegió su PC», pulsa <strong>Más información</strong> y luego <strong>Ejecutar de todas formas</strong>: aún no tiene firma de editor y por eso Windows lo avisa.</p>
+              <p><strong>Linux:</strong> en las propiedades del <code>.AppImage</code> marca «Permitir ejecutar como programa» (o <code>chmod +x DisorderLauncher_amd64.AppImage</code>) y ábrelo con doble clic. El <code>.deb</code> se instala con doble clic desde el gestor de software.</p>
             </div>
           </li>
           <li>
@@ -169,14 +174,24 @@
         <div class="download-box">
           <div>
             <h3>Descarga DisorderLauncher</h3>
-            <p id="dl-detail">Windows 10 / 11 de 64 bits. Se recomienda tener 4 GB de RAM o más.</p>
+            <p id="dl-detail">Windows 10 / 11 y Linux de 64 bits. Se recomienda tener 4 GB de RAM o más.</p>
           </div>
-          <a class="btn btn-green" id="dl-second" href="https://github.com/CodingChar/DisorderLauncher/releases/latest/download/DisorderLauncher_x64-setup.exe" rel="noopener">
-            <span class="btn-title">Descargar</span>
-            <span class="btn-sub" id="dl-meta2">Última versión</span>
-          </a>
+          <div class="dl-list">
+            <a class="btn btn-green" data-os="windows" data-asset="DisorderLauncher_x64-setup.exe" href="https://github.com/CodingChar/DisorderLauncher/releases/latest/download/DisorderLauncher_x64-setup.exe" rel="noopener">
+              <span class="btn-title">Windows</span>
+              <span class="btn-sub" data-meta>Instalador .exe</span>
+            </a>
+            <a class="btn btn-green" data-os="linux" data-asset="DisorderLauncher_amd64.AppImage" href="https://github.com/CodingChar/DisorderLauncher/releases/latest/download/DisorderLauncher_amd64.AppImage" rel="noopener">
+              <span class="btn-title">Linux</span>
+              <span class="btn-sub" data-meta>AppImage</span>
+            </a>
+            <a class="btn" data-os="linux" data-asset="DisorderLauncher_amd64.deb" href="https://github.com/CodingChar/DisorderLauncher/releases/latest/download/DisorderLauncher_amd64.deb" rel="noopener">
+              <span class="btn-title">Ubuntu / Debian</span>
+              <span class="btn-sub" data-meta>Paquete .deb</span>
+            </a>
+          </div>
         </div>
-        <p class="hash-note" id="hash-note" hidden></p>
+        <div class="hash-note" id="hash-note" hidden></div>
       </div>
     </section>
 
@@ -205,8 +220,8 @@
           <p>Firmar un instalador con certificado de editor cuesta dinero cada año y todavía no lo tiene. Mientras tanto Windows SmartScreen avisa de cualquier programa sin firma. Puedes comprobar el instalador comparando su huella SHA-256 con la que aparece en la página de la versión.</p>
         </details>
         <details>
-          <summary>¿Funciona en Mac o Linux?</summary>
-          <p>El código está preparado para varios sistemas y el proyecto compila en Linux, pero por ahora solo se prueba y se distribuye para Windows.</p>
+          <summary>¿Funciona en Linux o Mac?</summary>
+          <p>En Linux sí: descarga el <code>.AppImage</code> (cualquier distribución de 64 bits) o el <code>.deb</code> (Ubuntu, Debian, Mint). Si ves la interfaz demasiado grande o pequeña, cámbiala en <strong>Ajustes › Interfaz</strong>. Para Mac todavía no hay versión.</p>
         </details>
       </div>
     </section>
