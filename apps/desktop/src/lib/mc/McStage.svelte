@@ -2,6 +2,8 @@
   import { onMount, type Snippet } from 'svelte'
   import Panorama from './Panorama.svelte'
   import { provideGui, type Gui } from './gui'
+  import { guiSize } from './guiSize.svelte'
+  import { guiFactor, prefersZoomScaling } from './scale'
 
   interface Props {
     /** Fondo: panorama 3D (menu principal) o tierra de las pantallas de opciones. */
@@ -20,8 +22,9 @@
     const dpr = window.devicePixelRatio || 1
     const deviceW = Math.round(innerWidth * dpr)
     const deviceH = Math.round(innerHeight * dpr)
-    // Factor entero de GUI en px de dispositivo: nitidez perfecta con cualquier DPI.
-    const factor = Math.max(1, Math.floor(Math.min(deviceW / 320, deviceH / 240)))
+    // Factor entero de GUI en px de dispositivo: nitidez perfecta con cualquier DPI. El tamano lo elige el
+    // usuario en Ajustes › «Interfaz» (ver lib/mc/scale.ts).
+    const factor = guiFactor(deviceW, deviceH, guiSize.value)
     const forced = import.meta.env.DEV ? window.__forceGui : undefined
     gui.factor = factor
     gui.s = factor / dpr
@@ -31,6 +34,15 @@
   }
 
   layout()
+
+  // WebKitGTK (Linux) emborrona `transform: scale()`; alli se escala con `zoom` (ver `prefersZoomScaling`).
+  const zoomed = prefersZoomScaling(navigator.userAgent)
+
+  // Cambiar «Interfaz» en Ajustes reescala al momento.
+  $effect(() => {
+    void guiSize.value
+    layout()
+  })
 
   onMount(() => {
     layout()
@@ -45,6 +57,6 @@
   <div class="dirt-wrap" aria-hidden="true"></div>
 {/if}
 
-<main class="mc-stage" style="--s:{gui.s};--W:{gui.W};--H:{gui.H};--cx:{gui.cx}" aria-label="DisorderLauncher">
+<main class="mc-stage" class:zoomed style="--s:{gui.s};--W:{gui.W};--H:{gui.H};--cx:{gui.cx}" aria-label="DisorderLauncher">
   {@render children()}
 </main>

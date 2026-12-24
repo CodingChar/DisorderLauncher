@@ -22,7 +22,7 @@
 
 ## Reglas (vigentes para cualquier cambio de interfaz)
 
-1. **Escenario en píxeles de GUI.** `McStage` calcula `factor = max(1, floor(min(W·dpr/320, H·dpr/240)))` y expone `--s` (= factor/dpr), `--W`, `--H`, `--cx`. Todo se coloca con coordenadas **enteras** y posición absoluta: `x` desde el centro horizontal, `y` desde arriba (o desde abajo con `anchor="bottom"` e `y` negativa). Nada de flex/grid fluido dentro del escenario. Toda pantalla debe funcionar para cualquier `W ≥ 320` y `H ≥ 240`.
+1. **Escenario en píxeles de GUI.** `McStage` calcula un factor entero en px de dispositivo con `guiFactor` (`lib/mc/scale.ts`, ver «Escala e interoperabilidad») y expone `--s` (= factor/dpr), `--W`, `--H`, `--cx`. Todo se coloca con coordenadas **enteras** y posición absoluta: `x` desde el centro horizontal, `y` desde arriba (o desde abajo con `anchor="bottom"` e `y` negativa). Nada de flex/grid fluido dentro del escenario. Toda pantalla debe funcionar para cualquier `W ≥ 320` y `H ≥ 240`.
 2. **Todo texto visible es un canvas con la fuente bitmap** (`BitmapText`, `ascii.png`). Nada de texto HTML visible: solo `.sr-only`, `aria-label` e `<input>` invisibles. Todo texto lleva ancho máximo: `fitText` (acorta con «...») o `wrap`/`McText` (parte por palabras, corta palabras gigantes, respeta `\n`, `maxLines`).
 3. **La fuente no tiene todos los signos**: `…` se dibuja como `...`, `·` y las rayas como `-`, las comillas curvas como rectas, y una vocal acentuada que falte (Á, Ï…) usa la letra base; lo demás sale `?`. Ver `normalizeText` en `lib/mc/font.ts`.
 4. **Una pantalla = como mucho ~7 controles en columna a 240 de alto.** Si hay más, subpantalla (`sub`) o columnas de 150 px; nunca se reduce la fuente ni se recorta a ojo.
@@ -35,7 +35,7 @@
 
 | Componente | Notas |
 |---|---|
-| `McStage` | Fondo (panorama 3D giratorio en el menú, tierra tintada en el resto; el giro es una animación CSS de la GPU con la fórmula del menú original —yaw 2°/s, pitch `sin(t)*25+20`— que no depende de la preferencia de animaciones de Windows y se apaga en Ajustes › «Fondo del menú», ver `lib/mc/motion.ts`), escala entera, contexto `useGui()` con `W/H/cx/s/factor`. En DEV `window.__forceGui = {w, h}` fuerza el tamaño virtual. |
+| `McStage` | Escala con `transform` (Chromium/WebView2) o `zoom` (WebKit: WebKitGTK/macOS), según `prefersZoomScaling`. Fondo (panorama 3D giratorio en el menú, tierra tintada en el resto; el giro es una animación CSS de la GPU con la fórmula del menú original —yaw 2°/s, pitch `sin(t)*25+20`— que no depende de la preferencia de animaciones de Windows y se apaga en Ajustes › «Fondo del menú», ver `lib/mc/motion.ts`), escala entera, contexto `useGui()` con `W/H/cx/s/factor`. En DEV `window.__forceGui = {w, h}` fuerza el tamaño virtual. |
 | `McScreen` | Título bitmap centrado + `<h1 class="sr-only">` que recibe el foco al abrir la pantalla. |
 | `BitmapText` · `McLabel` · `McText` | Texto suelto, etiqueta posicionada y párrafo. `McText` con `role="alert"/"status"` para errores y avisos. |
 | `McButton` | Sprite de 200×20, hover amarillo (del tema), deshabilitado, `active` (pestaña/herramienta), `type="submit"`, `extra` para roles y eventos. |
@@ -109,3 +109,20 @@ Todo texto que no cabe se acorta con «...» **y** ofrece verlo entero:
 - `McButton` pone el texto completo como `title` (tooltip) cuando lo acorta.
 - En pantallas con espacio para dos avisos (Mods), lo que sobra se junta en la segunda linea con `[+]` en vez de descartarse.
 - Para mostrar un detalle desde codigo: `detail.show(titulo, texto)` (`lib/mc/detail.svelte.ts`).
+
+## Escala e interoperabilidad Windows/Linux (2026-12-23)
+
+- **Tamaño** (`lib/mc/scale.ts`, preferencia Ajustes › «Interfaz», `localStorage` `disorder.guiSize`):
+  - `Grande`: mayor factor que deja ≥ 320×240 (la regla anterior, el «Auto» de Minecraft).
+  - `Normal` (por defecto): mayor factor que deja ≥ 400×270, sin pasar de Grande.
+  - `Pequeña`: Normal − 1 (mínimo 1).
+  Antes, una ventana de 1100×720 a escala 100 % (lo normal en Linux) quedaba en 366×240 y todo se veía enorme;
+  ahora queda en 550×360. Windows al 125 % (458×300) y al 150 % (412×270) no cambian. Las reglas son las mismas en todos los sistemas.
+- **Nitidez**: WebKitGTK rasteriza la capa con `transform: scale()` a 1× y la estira con filtro lineal (texto y sprites
+  borrosos en Linux). En motores WebKit el escenario usa `zoom` (clase `.zoomed`), que pinta a resolución real y da las
+  mismas medidas en pantalla (`getBoundingClientRect`, `clientX`), así que listas, deslizadores y editor no cambian.
+  Chromium/WebView2 sigue con `transform`. Se decide por motor (`prefersZoomScaling`), no por sistema operativo.
+- **Probar en Linux**: `dnf install webkit2gtk4.1-devel gtk3-devel libsoup3-devel openssl-devel librsvg2-devel nodejs`
+  (o equivalentes en apt), `npx tauri build --debug --no-bundle`. `__mcMatrix` se verificó dentro de WebKitGTK a
+  1100×720, 820×560, 1920×1080, en Pequeña/Normal/Grande y forzando 320×240: sin problemas nuevos (los dos avisos
+  «SIN BOTON: Tema especial / Opciones del editor» ya existían).

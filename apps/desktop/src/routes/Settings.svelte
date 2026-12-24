@@ -10,6 +10,8 @@
   import { useGui } from '../lib/mc/gui'
   import { setSfxVolume, sfxVolume } from '../lib/audio/sfx'
   import { panoramaMoves, setPanoramaMoves } from '../lib/mc/motion'
+  import { guiSize, setGuiSize } from '../lib/mc/guiSize.svelte'
+  import type { GuiSize } from '../lib/mc/scale'
   import { FEATURES } from '../lib/features'
   import { nav } from '../lib/stores/nav.svelte'
   import { settings } from '../lib/stores/settings.svelte'
@@ -32,6 +34,12 @@
   const backgrounds = [
     { value: 'moving' as const, label: 'En movimiento' },
     { value: 'still' as const, label: 'Quieto' },
+  ]
+  let size = $state<GuiSize>(guiSize.value)
+  const sizes = [
+    { value: 'small' as const, label: 'Pequeña' },
+    { value: 'normal' as const, label: 'Normal' },
+    { value: 'large' as const, label: 'Grande' },
   ]
   let error = $state<string | null>(null)
   let notice = $state<string | null>(null)
@@ -84,7 +92,8 @@
       }}
     >
       <McLabel center y={30} text="Apariencia clásica de Minecraft" />
-      <McSlider y={44} bind:value={volume} min={0} max={100} step={5} format={(v) => `Volumen de sonidos: ${v}%`} label="Volumen de sonidos" onchange={(v) => setSfxVolume(v / 100)} />
+      <McSlider x={-155} y={44} w={150} bind:value={volume} min={0} max={100} step={5} format={(v) => `Volumen: ${v}%`} label="Volumen de sonidos" onchange={(v) => setSfxVolume(v / 100)} />
+      <McCycle x={5} y={44} w={150} label="Interfaz" options={sizes} bind:value={size} onchange={setGuiSize} />
       <McCycle y={68} label="Fondo del menú" options={backgrounds} bind:value={background} onchange={(v) => setPanoramaMoves(v === 'moving')} />
       <McCycle y={92} label="Descargas" options={speeds} bind:value={speed} />
       <McText text={speedHint} x={-155} y={116} w={310} align="center" color="#808080" maxLines={1} />

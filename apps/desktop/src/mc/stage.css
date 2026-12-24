@@ -206,6 +206,14 @@ button {
   white-space: pre;
 }
 
+/* Motores WebKit (WebKitGTK en Linux): con `transform` la capa se rasteriza a 1x y se estira con filtro lineal
+   (texto y sprites borrosos). `zoom` pinta a la resolucion real y da las mismas medidas en pantalla
+   (getBoundingClientRect, clientX). Chromium/WebView2 sigue con `transform`. Ver lib/mc/scale.ts. */
+.mc-stage.zoomed {
+  transform: none;
+  zoom: var(--s);
+}
+
 .mc-stage,
 .mc-stage * {
   image-rendering: pixelated;
