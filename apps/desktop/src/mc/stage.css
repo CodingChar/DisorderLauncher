@@ -94,7 +94,20 @@ button {
   filter: blur(2.5px);
 }
 
-/* Cabeceo (pitch) y giro (yaw) en dos capas para animarlos con periodos distintos, igual que el original. */
+/* Panorama con WebGL (lib/mc/panoramaGl.ts): oculto hasta el primer dibujo para no mostrar un fondo negro. */
+.pano-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+
+.pano-gl.ready {
+  visibility: visible;
+}
+
+/* Respaldo sin WebGL. Cabeceo (pitch) y giro (yaw) en dos capas para animarlos con periodos distintos, igual que el original. */
 .pano-pitch,
 .pano-cube {
   position: absolute;

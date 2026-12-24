@@ -35,7 +35,7 @@
 
 | Componente | Notas |
 |---|---|
-| `McStage` | Escala con `transform` (Chromium/WebView2) o `zoom` (WebKit: WebKitGTK/macOS), según `prefersZoomScaling`. Fondo (panorama 3D giratorio en el menú, tierra tintada en el resto; el giro es una animación CSS de la GPU con la fórmula del menú original —yaw 2°/s, pitch `sin(t)*25+20`— que no depende de la preferencia de animaciones de Windows y se apaga en Ajustes › «Fondo del menú», ver `lib/mc/motion.ts`), escala entera, contexto `useGui()` con `W/H/cx/s/factor`. En DEV `window.__forceGui = {w, h}` fuerza el tamaño virtual. |
+| `McStage` | Escala con `transform` (Chromium/WebView2) o `zoom` (WebKit: WebKitGTK/macOS), según `prefersZoomScaling`. Fondo (panorama 3D giratorio en el menú, tierra tintada en el resto; el panorama se dibuja con WebGL —`lib/mc/panoramaGl.ts`, cubo de CSS como respaldo sin WebGL— a ~30 fps con la fórmula del menú original —yaw 2°/s, pitch `sin(t)*25+20`—, no depende de la preferencia de animaciones de Windows y se apaga en Ajustes › «Fondo del menú», ver `lib/mc/motion.ts`), escala entera, contexto `useGui()` con `W/H/cx/s/factor`. En DEV `window.__forceGui = {w, h}` fuerza el tamaño virtual. |
 | `McScreen` | Título bitmap centrado + `<h1 class="sr-only">` que recibe el foco al abrir la pantalla. |
 | `BitmapText` · `McLabel` · `McText` | Texto suelto, etiqueta posicionada y párrafo. `McText` con `role="alert"/"status"` para errores y avisos. |
 | `McButton` | Sprite de 200×20, hover amarillo (del tema), deshabilitado, `active` (pestaña/herramienta), `type="submit"`, `extra` para roles y eventos. |
@@ -44,7 +44,7 @@
 | `McList` | Lista tipo `GuiSlot`: filas de 36 (o 24/10), virtualizada (solo las visibles ±2), rueda de 18 px, barra arrastrable, teclado completo, `role="listbox"`, estados cargando/vacía. Lógica pura en `logic.ts`. |
 | `McProgress` | Determinada o indeterminada (estática con `prefers-reduced-motion`). |
 | `McDialog` | Modal con panel opaco, `inert` en lo de alrededor, trampa de Tab, foco en el botón de cancelar, `scroll` para textos largos. |
-| `McViewport` · `SkinPreview3D` · `McIconGrid` | Marco para contenido que no es texto, vista 3D de skin y rejilla de iconos (`role="radiogroup"`). |
+| `McViewport` · `SkinPreview3D` · `McIconGrid` | Marco para contenido que no es texto, vista 3D de skin (lienzo: cada píxel de la skin es un cuadrilátero proyectado y ordenado por profundidad, con sombreado por cara; `lib/mc/skinRender.ts`) y rejilla de iconos (`role="radiogroup"`). |
 
 ## Mapa de pantallas
 
@@ -122,6 +122,9 @@ Todo texto que no cabe se acorta con «...» **y** ofrece verlo entero:
   borrosos en Linux). En motores WebKit el escenario usa `zoom` (clase `.zoomed`), que pinta a resolución real y da las
   mismas medidas en pantalla (`getBoundingClientRect`, `clientX`), así que listas, deslizadores y editor no cambian.
   Chromium/WebView2 sigue con `transform`. Se decide por motor (`prefersZoomScaling`), no por sistema operativo.
+- **Nada de CSS 3D** (`preserve-3d`): el WebKitGTK que lleva el AppImage (Ubuntu 22.04) lo dibujaba con caras que
+  faltaban o con agujeros, también con GPU real. El panorama usa WebGL y la vista de la skin un lienzo 2D; ambos se ven
+  igual en todos los motores. En DEV, `?panocss` fuerza el cubo de CSS y `window.__panoPose = { heading, down }` fija la pose.
 - **Probar en Linux**: `dnf install webkit2gtk4.1-devel gtk3-devel libsoup3-devel openssl-devel librsvg2-devel nodejs`
   (o equivalentes en apt), `npx tauri build --debug --no-bundle`. `__mcMatrix` se verificó dentro de WebKitGTK a
   1100×720, 820×560, 1920×1080, en Pequeña/Normal/Grande y forzando 320×240: sin problemas nuevos (los dos avisos
