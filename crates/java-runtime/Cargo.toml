@@ -2,6 +2,7 @@
 name = "java-runtime"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 
 [dependencies]
 fs-safe = { path = "../fs-safe" }
@@ -11,6 +12,9 @@ tokio = { workspace = true }
 reqwest = { workspace = true }
 tracing = { workspace = true }
 sha2 = { workspace = true }
+
+# Solo el instalador de Java de Windows descomprime un .zip (adoptium.rs).
+[target.'cfg(windows)'.dependencies]
 download-manager = { path = "../download-manager" }
 
 [dev-dependencies]
